@@ -21,7 +21,7 @@ const char* WIFI_PASSWORD = "";
 #define OLED_SDA 5
 #define OLED_SCL 4
 
-// Objects
+// Hardware objects
 DHT dht(DHT_PIN, DHT_TYPE);
 
 U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(
@@ -41,7 +41,7 @@ unsigned long lastSensorRead = 0;
 const unsigned long SENSOR_INTERVAL = 2500;
 
 // =====================================
-// HTML page
+// HTML PAGE
 // =====================================
 
 const char HTML_PAGE[] PROGMEM = R"rawliteral(
@@ -50,6 +50,7 @@ const char HTML_PAGE[] PROGMEM = R"rawliteral(
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+
   <title>VicenziOps | Home Lab IoT</title>
 
   <style>
@@ -110,7 +111,10 @@ const char HTML_PAGE[] PROGMEM = R"rawliteral(
     async function updateData() {
       try {
         const response = await fetch('/api/telemetry');
-        if (!response.ok) throw new Error('HTTP error');
+
+        if (!response.ok) {
+          throw new Error('HTTP error');
+        }
 
         const data = await response.json();
 
@@ -132,6 +136,7 @@ const char HTML_PAGE[] PROGMEM = R"rawliteral(
           'RSSI: ' + data.rssi + ' dBm';
 
       } catch (error) {
+
         document.getElementById('status').textContent =
           'CONNECTION ERROR';
       }
@@ -146,23 +151,28 @@ const char HTML_PAGE[] PROGMEM = R"rawliteral(
 )rawliteral";
 
 // =====================================
-// HTTP handlers
+// HTTP HANDLERS
 // =====================================
 
+// Main web page
 void handleRoot() {
+
   server.send_P(200, "text/html", HTML_PAGE);
 }
 
+// Sensor telemetry endpoint
 void handleTelemetry() {
 
-  String ip = WiFi.isConnected()
+  bool wifiConnected = WiFi.status() == WL_CONNECTED;
+
+  String ip = wifiConnected
     ? WiFi.localIP().toString()
     : "";
 
   String json = "{";
 
   json += "\"sensor_ok\":";
-  json += sensorOK ? "true" : "false";
+  json += (sensorOK ? "true" : "false");
 
   json += ",\"temperature_c\":";
   json += String(sensorOK ? temperature : 0.0, 1);
@@ -171,14 +181,14 @@ void handleTelemetry() {
   json += String(sensorOK ? humidity : 0.0, 1);
 
   json += ",\"wifi_connected\":";
-  json += WiFi.isConnected() ? "true" : "false";
+  json += (wifiConnected ? "true" : "false");
 
-  json += ",\"ip\":\"" + ip + "\"";
+  json += ",\"ip\":\"";
+  json += ip;
+  json += "\"";
 
   json += ",\"rssi\":";
-  json += WiFi.isConnected()
-    ? String(WiFi.RSSI())
-    : "0";
+  json += wifiConnected ? String(WiFi.RSSI()) : "0";
 
   json += "}";
 
@@ -189,12 +199,47 @@ void handleTelemetry() {
   Serial.println(json);
 }
 
+// Health check endpoint
+void handleHealth() {
+
+  bool wifiConnected = WiFi.status() == WL_CONNECTED;
+
+  unsigned long uptimeSeconds = millis() / 1000UL;
+
+  String json = "{";
+
+  json += "\"status\":\"";
+  json += (sensorOK && wifiConnected) ? "ok" : "degraded";
+  json += "\",";
+
+  json += "\"device\":\"vicenziops-esp32c3-01\",";
+
+  json += "\"uptime_seconds\":";
+  json += String(uptimeSeconds);
+
+  json += ",\"sensor_ok\":";
+  json += (sensorOK ? "true" : "false");
+
+  json += ",\"wifi_connected\":";
+  json += (wifiConnected ? "true" : "false");
+
+  json += "}";
+
+  server.sendHeader("Cache-Control", "no-store");
+  server.send(200, "application/json", json);
+
+  Serial.println("HTTP request: /api/health");
+  Serial.println(json);
+}
+
+// Invalid route handler
 void handleNotFound() {
+
   server.send(404, "text/plain", "Endpoint not found");
 }
 
 // =====================================
-// WiFi
+// WIFI CONNECTION
 // =====================================
 
 void connectWiFi() {
@@ -209,6 +254,7 @@ void connectWiFi() {
     WiFi.status() != WL_CONNECTED &&
     millis() - start < 30000
   ) {
+
     Serial.print(".");
     delay(500);
   }
@@ -218,8 +264,12 @@ void connectWiFi() {
   if (WiFi.status() == WL_CONNECTED) {
 
     Serial.println("WiFi connected!");
+
     Serial.print("IP: ");
     Serial.println(WiFi.localIP());
+
+    Serial.print("RSSI: ");
+    Serial.println(WiFi.RSSI());
 
   } else {
 
@@ -228,10 +278,13 @@ void connectWiFi() {
 }
 
 // =====================================
-// Read sensor
+// READ SENSOR
 // =====================================
 
 void readSensor() {
+
+  // Register the attempt time, including failures
+  lastSensorRead = millis();
 
   float newHumidity = dht.readHumidity();
   float newTemperature = dht.readTemperature();
@@ -239,6 +292,7 @@ void readSensor() {
   if (isnan(newHumidity) || isnan(newTemperature)) {
 
     sensorOK = false;
+
     Serial.println("DHT22 reading failed!");
 
     return;
@@ -246,6 +300,7 @@ void readSensor() {
 
   humidity = newHumidity;
   temperature = newTemperature;
+
   sensorOK = true;
 
   Serial.print("Temperature: ");
@@ -255,12 +310,10 @@ void readSensor() {
   Serial.print("Humidity: ");
   Serial.print(humidity, 1);
   Serial.println(" %");
-
-  lastSensorRead = millis();
 }
 
 // =====================================
-// Update OLED
+// UPDATE OLED
 // =====================================
 
 void updateOLED() {
@@ -275,11 +328,25 @@ void updateOLED() {
   if (sensorOK) {
 
     char tempText[20];
-    snprintf(tempText, sizeof(tempText), "%.1f C", temperature);
+
+    snprintf(
+      tempText,
+      sizeof(tempText),
+      "%.1f C",
+      temperature
+    );
+
     oled.drawStr(0, 30, tempText);
 
     char humidityText[20];
-    snprintf(humidityText, sizeof(humidityText), "%.1f %%", humidity);
+
+    snprintf(
+      humidityText,
+      sizeof(humidityText),
+      "%.1f %%",
+      humidity
+    );
+
     oled.drawStr(0, 48, humidityText);
 
   } else {
@@ -290,7 +357,8 @@ void updateOLED() {
   oled.setFont(u8g2_font_5x8_tf);
 
   oled.drawStr(
-    0, 62,
+    0,
+    62,
     WiFi.isConnected() ? "HTTP: ONLINE" : "WiFi: OFFLINE"
   );
 
@@ -298,7 +366,7 @@ void updateOLED() {
 }
 
 // =====================================
-// Setup
+// SETUP
 // =====================================
 
 void setup() {
@@ -312,8 +380,10 @@ void setup() {
   Serial.println(" HTTP ENVIRONMENTAL MONITOR");
   Serial.println("================================");
 
+  // Connect to WiFi
   connectWiFi();
 
+  // Initialize peripherals
   Wire.begin(OLED_SDA, OLED_SCL);
 
   dht.begin();
@@ -321,12 +391,25 @@ void setup() {
 
   // Initial sensor reading
   delay(2000);
+
   readSensor();
   updateOLED();
 
   // Register HTTP routes
   server.on("/", HTTP_GET, handleRoot);
-  server.on("/api/telemetry", HTTP_GET, handleTelemetry);
+
+  server.on(
+    "/api/telemetry",
+    HTTP_GET,
+    handleTelemetry
+  );
+
+  server.on(
+    "/api/health",
+    HTTP_GET,
+    handleHealth
+  );
+
   server.onNotFound(handleNotFound);
 
   // Start HTTP server
@@ -342,20 +425,25 @@ void setup() {
     Serial.println(WiFi.localIP());
 
     Serial.println("Endpoint: /api/telemetry");
+    Serial.println("Endpoint: /api/health");
 
   } else {
 
-    Serial.println("HTTP server not started: WiFi unavailable");
+    Serial.println(
+      "HTTP server not started: WiFi unavailable"
+    );
   }
 }
 
 // =====================================
-// Main loop
+// MAIN LOOP
 // =====================================
 
 void loop() {
 
+  // Process HTTP requests
   if (WiFi.status() == WL_CONNECTED) {
+
     server.handleClient();
   }
 
