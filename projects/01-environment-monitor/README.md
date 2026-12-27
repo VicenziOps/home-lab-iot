@@ -255,3 +255,46 @@ The firmware includes:
 - Physical hardware validation is pending.
 - SSD1315 compatibility must be verified with the physical display.
 
+## 14. HTTP API & Health Monitoring
+
+**Status:** Implemented in simulation. External request validation pending.
+
+The ESP32-C3 firmware implements an HTTP server on port 80.
+
+### Available Endpoints
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/` | GET | Environmental monitoring web page |
+| `/api/telemetry` | GET | Temperature, humidity and network information |
+| `/api/health` | GET | Device health and uptime information |
+
+### Health Check Response
+
+Example JSON response:
+
+```json
+{
+  "status": "ok",
+  "device": "vicenziops-esp32c3-01",
+  "uptime_seconds": 120,
+  "sensor_ok": true,
+  "wifi_connected": true
+}
+```
+
+### Implementation
+
+- HTTP server initialized on port 80.
+- Three GET routes registered.
+- JSON responses implemented.
+- Device uptime tracking implemented.
+- Sensor and Wi-Fi status included in health monitoring.
+- HTTP 404 response for unknown routes.
+
+### Validation
+
+The firmware compiled and the HTTP server started successfully in Wokwi.
+
+Actual HTTP request and response validation is pending.
+Physical hardware validation is also pending.
