@@ -232,3 +232,26 @@ External HTTP request validation is pending due to Wokwi public gateway limitati
 **Simulation:** [Open Wokwi Project](https://wokwi.com/projects/484580312237039617)
 
 **Note:** Simulation results do not replace physical hardware validation. The SSD1315 display controller will also require validation with the physical device.
+
+## 13. Source Code | Código-fonte
+
+The ESP32-C3 firmware is available in this repository:
+
+- [Environmental Monitoring Firmware](firmware/environment-monitor.ino)
+
+The firmware includes:
+
+- DHT22 temperature and humidity acquisition.
+- OLED data visualization.
+- Wi-Fi connectivity.
+- Automatic sensor updates.
+- HTTP server initialization.
+- JSON telemetry endpoint.
+
+**Simulation:** [Open Wokwi Project](COLE_SEU_LINK_DO_WOKWI)
+
+**Current limitations:**
+- External HTTP request validation is pending.
+- Physical hardware validation is pending.
+- SSD1315 compatibility must be verified with the physical display.
+
