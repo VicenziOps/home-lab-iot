@@ -88,3 +88,32 @@ Hardware acquired. Physical implementation and validation pending.
 **Author:** VicenziOps
 
 Part of the Home Lab IoT & Network Monitoring project.
+
+## 9. Simulation Results | Resultados da Simulação
+
+### Test 01 — Initial Sensor Reading
+
+**Status:** Passed
+
+- DHT22 sensor successfully initialized.
+- Temperature and humidity measurements received.
+- OLED display updated successfully.
+- Serial Monitor displayed sensor readings.
+
+### Test 02 — Dynamic Sensor Variation
+
+**Status:** Passed
+
+| Parameter | Simulated Value |
+|---|---:|
+| Temperature | 80.0 °C |
+| Humidity | 0.0% |
+
+**Expected behavior:**
+The OLED display and Serial Monitor must automatically reflect changes made to the virtual sensor.
+
+**Result:** Successful. Both interfaces displayed the updated values.
+
+**Environment:** Wokwi ESP32-C3 Simulator.
+
+**Note:** These results represent virtual simulation tests, not physical hardware validation.
