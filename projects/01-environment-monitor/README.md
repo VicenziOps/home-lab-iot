@@ -79,9 +79,16 @@ Os procedimentos de teste, medições, capturas de tela e observações serão r
 
 ## 8. Project Status | Status
 
-**Current status:** Planning
+**Current status:** In Development
 
-Hardware acquired. Physical implementation and validation pending.
+- Initial circuit simulated successfully.
+- DHT22 sensor readings validated.
+- OLED display integration validated in simulation.
+- Wi-Fi connectivity established.
+- HTTP server initialized on port 80.
+
+Physical hardware validation is pending.
+HTTP endpoint request validation is pending.
 
 ---
 
@@ -169,3 +176,59 @@ The JSON endpoint provides:
 
 **Note:** External HTTP request validation is pending due to Wokwi public gateway limitations.
 Physical hardware validation is also pending.
+
+## 12. Simulation Evidence | Evidências da Simulação
+
+All tests documented below were performed using the Wokwi ESP32-C3 simulator.
+
+### Test 01 — Initial Sensor Readings
+
+**Status:** Passed
+
+Initial validation of temperature and humidity readings, OLED visualization, and Serial Monitor output.
+
+![Initial readings](screenshots/initial-readings.png)
+
+### Test 02 — Dynamic Sensor Variation
+
+**Status:** Passed
+
+The virtual sensor values were modified during execution to validate dynamic updates.
+
+Test parameters:
+- Temperature: 80.0 °C
+- Humidity: 0.0%
+
+Both the OLED display and Serial Monitor reflected the changes.
+
+![Dynamic sensor test](screenshots/dynamic-test.png)
+
+### Test 03 — Wi-Fi Connectivity
+
+**Status:** Passed
+
+- SSID: Wokwi-GUEST
+- IP Address: 10.10.0.2
+
+Wi-Fi connectivity was successfully established and verified through the Serial Monitor.
+
+### Test 04 — HTTP Server Initialization
+
+**Status:** Passed — Server startup
+
+- HTTP server initialized on port 80.
+- Main route `/` registered.
+- Telemetry endpoint `/api/telemetry` registered.
+- Device status displayed on OLED.
+
+External HTTP request validation is pending due to Wokwi public gateway limitations.
+
+![HTTP server initialization](screenshots/http-server-started.png)
+
+### Simulation Environment
+
+**Platform:** Wokwi ESP32-C3 Simulator
+
+**Simulation:** [Open Wokwi Project](https://wokwi.com/projects/484580312237039617)
+
+**Note:** Simulation results do not replace physical hardware validation. The SSD1315 display controller will also require validation with the physical device.
