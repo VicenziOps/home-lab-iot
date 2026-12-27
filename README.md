@@ -1,6 +1,3 @@
-# home-lab-iot
-Portfólio de projetos de IoT, redes, monitoramento e segurança defensiva.
-
 # Home Lab IoT & Network Monitoring
 
 **A practical laboratory for IoT development, network monitoring, and defensive cybersecurity.**
