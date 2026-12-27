@@ -131,3 +131,41 @@ The simulation validates:
 - Serial Monitor output.
 
 Physical hardware validation is pending.
+
+
+## 11. HTTP Server Implementation
+
+**Status:** Implemented in simulation; endpoint validation pending.
+
+The ESP32-C3 firmware now includes an HTTP server running on port 80.
+
+### Available Routes
+
+| Route | Method | Description |
+|---|---|---|
+| `/` | GET | Environmental monitoring web page |
+| `/api/telemetry` | GET | Sensor and connectivity data in JSON format |
+
+### Telemetry Data
+
+The JSON endpoint provides:
+
+- Temperature
+- Humidity
+- Sensor status
+- Wi-Fi connectivity
+- IP address
+- RSSI value
+
+### Simulation Results
+
+- Wi-Fi connection established.
+- HTTP server successfully started.
+- Port 80 initialized.
+- HTTP routes registered.
+- OLED updated with device information.
+
+**Environment:** Wokwi ESP32-C3 Simulator.
+
+**Note:** External HTTP request validation is pending due to Wokwi public gateway limitations.
+Physical hardware validation is also pending.
