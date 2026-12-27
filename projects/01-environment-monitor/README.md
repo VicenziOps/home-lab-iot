@@ -187,7 +187,7 @@ All tests documented below were performed using the Wokwi ESP32-C3 simulator.
 
 Initial validation of temperature and humidity readings, OLED visualization, and Serial Monitor output.
 
-![Initial readings](screenshots/initial-readings.png)
+![Initial readings](screenshots/initial-readings.png.png)
 
 ### Test 02 — Dynamic Sensor Variation
 
@@ -201,7 +201,7 @@ Test parameters:
 
 Both the OLED display and Serial Monitor reflected the changes.
 
-![Dynamic sensor test](screenshots/dynamic-test.png)
+![Dynamic sensor test](screenshots/dynamic-test.png.webp)
 
 ### Test 03 — Wi-Fi Connectivity
 
@@ -223,7 +223,7 @@ Wi-Fi connectivity was successfully established and verified through the Serial 
 
 External HTTP request validation is pending due to Wokwi public gateway limitations.
 
-![HTTP server initialization](screenshots/http-server-started.png)
+![HTTP server initialization](screenshots/http-server-started.png.png)
 
 ### Simulation Environment
 
