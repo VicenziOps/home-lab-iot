@@ -117,3 +117,17 @@ The OLED display and Serial Monitor must automatically reflect changes made to t
 **Environment:** Wokwi ESP32-C3 Simulator.
 
 **Note:** These results represent virtual simulation tests, not physical hardware validation.
+
+## 10. Simulation Environment
+
+The project was developed and tested using the Wokwi online simulator.
+
+**Wokwi Project:** [Open Simulation](https://wokwi.com/projects/484580312237039617))
+
+The simulation validates:
+- DHT22 sensor readings.
+- OLED display communication.
+- Dynamic temperature and humidity updates.
+- Serial Monitor output.
+
+Physical hardware validation is pending.
