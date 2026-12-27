@@ -4,6 +4,30 @@
 #include <DHT.h>
 #include <U8g2lib.h>
 #include <WebServer.h>
+#include <ArduinoMqttClient.h>
+
+
+// =====================================
+// MQTT CONFIGURATION
+// =====================================
+
+WiFiClient mqttNetwork;
+MqttClient mqttClient(mqttNetwork);
+
+const char MQTT_BROKER[] = "broker.hivemq.com";
+const int MQTT_PORT = 1883;
+
+const char MQTT_CLIENT_ID[] =
+  "vicenziops-esp32c3-sim-9274";
+
+const char MQTT_TOPIC[] =
+  "vicenziops/home-lab-iot/env-monitor/telemetry";
+
+unsigned long lastMqttPublish = 0;
+unsigned long lastMqttReconnectAttempt = 0;
+
+const unsigned long MQTT_PUBLISH_INTERVAL = 5000;
+const unsigned long MQTT_RECONNECT_INTERVAL = 10000;
 
 // =====================================
 // VICENZIOPS - HOME LAB IoT
@@ -254,7 +278,6 @@ void connectWiFi() {
     WiFi.status() != WL_CONNECTED &&
     millis() - start < 30000
   ) {
-
     Serial.print(".");
     delay(500);
   }
@@ -275,6 +298,48 @@ void connectWiFi() {
 
     Serial.println("WiFi connection failed!");
   }
+
+} // FIM de connectWiFi()
+
+
+// =====================================
+// MQTT CONNECTION
+// =====================================
+
+bool connectMQTT() {
+
+  if (WiFi.status() != WL_CONNECTED) {
+    Serial.println("[MQTT] WiFi unavailable.");
+    return false;
+  }
+
+  if (mqttClient.connected()) {
+    return true;
+  }
+
+  lastMqttReconnectAttempt = millis();
+
+  Serial.println("[MQTT] Connecting to broker...");
+
+  mqttClient.setId(MQTT_CLIENT_ID);
+
+  if (!mqttClient.connect(MQTT_BROKER, MQTT_PORT)) {
+
+    Serial.print("[MQTT] Connection failed. Code: ");
+    Serial.println(mqttClient.connectError());
+
+    return false;
+  }
+
+  Serial.println("[MQTT] Connected successfully!");
+
+  Serial.print("[MQTT] Broker: ");
+  Serial.println(MQTT_BROKER);
+
+  Serial.print("[MQTT] Topic: ");
+  Serial.println(MQTT_TOPIC);
+
+  return true;
 }
 
 // =====================================
@@ -310,6 +375,41 @@ void readSensor() {
   Serial.print("Humidity: ");
   Serial.print(humidity, 1);
   Serial.println(" %");
+}
+
+// =====================================
+// MQTT TELEMETRY PUBLISH
+// =====================================
+
+void publishTelemetry() {
+
+  if (!mqttClient.connected() || !sensorOK) {
+    return;
+  }
+
+  char payload[160];
+
+  snprintf(
+    payload,
+    sizeof(payload),
+    "{\"device\":\"esp32c3-01\","
+    "\"temperature_c\":%.1f,"
+    "\"humidity_pct\":%.1f,"
+    "\"sensor_ok\":true}",
+    temperature,
+    humidity
+  );
+
+  mqttClient.beginMessage(MQTT_TOPIC);
+
+  mqttClient.print(payload);
+
+  mqttClient.endMessage();
+
+  Serial.println("[MQTT] Telemetry published:");
+  Serial.println(payload);
+
+  lastMqttPublish = millis();
 }
 
 // =====================================
@@ -382,7 +482,9 @@ void setup() {
 
   // Connect to WiFi
   connectWiFi();
-
+if (WiFi.status() == WL_CONNECTED) {
+  connectMQTT();
+}
   // Initialize peripherals
   Wire.begin(OLED_SDA, OLED_SCL);
 
@@ -445,12 +547,36 @@ void loop() {
   if (WiFi.status() == WL_CONNECTED) {
 
     server.handleClient();
+
+    // Maintain MQTT connection
+    if (mqttClient.connected()) {
+
+      mqttClient.poll();
+
+    } else if (
+      millis() - lastMqttReconnectAttempt >=
+      MQTT_RECONNECT_INTERVAL
+    ) {
+
+      Serial.println("[MQTT] Reconnecting...");
+      connectMQTT();
+    }
   }
 
-  // Read sensor every 2.5 seconds
+  // Read sensor periodically
   if (millis() - lastSensorRead >= SENSOR_INTERVAL) {
 
     readSensor();
     updateOLED();
+
+    // Publish telemetry every 5 seconds
+    if (
+      sensorOK &&
+      mqttClient.connected() &&
+      millis() - lastMqttPublish >= MQTT_PUBLISH_INTERVAL
+    ) {
+
+      publishTelemetry();
+    }
   }
 }
