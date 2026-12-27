@@ -248,7 +248,7 @@ The firmware includes:
 - HTTP server initialization.
 - JSON telemetry endpoint.
 
-**Simulation:** [Open Wokwi Project](COLE_SEU_LINK_DO_WOKWI)
+**Simulation:** [Open Wokwi Project](https://wokwi.com/projects/484588049490399233)
 
 **Current limitations:**
 - External HTTP request validation is pending.
@@ -298,3 +298,48 @@ The firmware compiled and the HTTP server started successfully in Wokwi.
 
 Actual HTTP request and response validation is pending.
 Physical hardware validation is also pending.
+
+## 15. MQTT Integration | Integração MQTT
+
+**Status:** Successfully tested in simulation.
+
+The ESP32-C3 firmware implements MQTT communication using the ArduinoMqttClient library.
+
+### Architecture
+
+- Publisher: ESP32-C3.
+- Broker: HiveMQ Public MQTT Broker.
+- Subscriber: HiveMQ Web Client.
+- Protocol: MQTT over TCP.
+- QoS: 0.
+
+### MQTT Topic
+
+`vicenziops/home-lab-iot/env-monitor/telemetry`
+
+### Published Telemetry
+
+The device periodically publishes JSON messages containing:
+
+- Device identifier.
+- Temperature.
+- Humidity.
+- Sensor operational status.
+
+### Test Results
+
+- Successfully connected to the MQTT broker.
+- Successfully published telemetry messages.
+- Successfully subscribed to the configured topic.
+- Received multiple messages in real time.
+- Validated the JSON payload structure.
+
+### Evidence
+
+![MQTT Publish Subscribe Test](screenshots/mqtt-publish-subscribe.png)
+
+**Environment:** Wokwi Simulator + HiveMQ Public Broker.
+
+**Security note:** Only simulated environmental measurements were transmitted. No private network information or credentials were published.
+
+Physical hardware validation is pending.
