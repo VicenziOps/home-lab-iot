@@ -1,0 +1,90 @@
+# 01 - IoT Environmental Monitoring Station
+
+**Estação de monitoramento ambiental utilizando ESP32-C3, sensor DHT22 e display OLED.**
+
+## 1. Project Overview | Visão Geral
+
+This project aims to develop a compact IoT device capable of collecting environmental data, displaying measurements locally, and transmitting information over a Wi-Fi network.
+
+O projeto tem como objetivo desenvolver um dispositivo IoT compacto capaz de coletar dados ambientais, apresentar medições localmente e transmitir informações através de uma rede Wi-Fi.
+
+## 2. Objectives | Objetivos
+
+- Monitor temperature and humidity.
+- Display real-time measurements on an OLED screen.
+- Establish Wi-Fi connectivity.
+- Develop a mechanism for transmitting sensor data.
+- Integrate collected information into a monitoring dashboard.
+
+## 3. Hardware Requirements | Hardware
+
+| Component | Description |
+|---|---|
+| ESP32-C3 SuperMini | Main microcontroller |
+| DHT22 / AM2302 | Temperature and humidity sensor |
+| OLED 0.96" SSD1315 | 128x64 I2C display |
+| USB-C cable | Power and programming |
+
+## 4. System Architecture | Arquitetura
+
+The ESP32-C3 will act as the central processing unit, collecting sensor measurements and managing communication with the display and network.
+
+Planned architecture:
+
+```text
+       DHT22 SENSOR
+             |
+             v
+          ESP32-C3
+          /      \
+         v        v
+      OLED      Wi-Fi
+                   |
+                   v
+                HTTP/MQTT
+                   |
+                   v
+              Monitoring
+               Dashboard
+```
+
+## 5. Technologies | Tecnologias
+
+- Embedded Systems
+- ESP32-C3
+- Arduino IDE
+- C/C++
+- I2C Communication
+- Wi-Fi
+- HTTP / MQTT
+- Grafana
+- InfluxDB
+
+## 6. Development Phases | Etapas de Desenvolvimento
+
+- [ ] Hardware assembly
+- [ ] ESP32-C3 initial configuration
+- [ ] DHT22 sensor integration
+- [ ] OLED display integration
+- [ ] Wi-Fi connectivity
+- [ ] Data transmission
+- [ ] Dashboard integration
+- [ ] Testing and documentation
+
+## 7. Testing and Results | Testes e Resultados
+
+Testing procedures, measurements, screenshots, and observations will be documented as development progresses.
+
+Os procedimentos de teste, medições, capturas de tela e observações serão registrados conforme o desenvolvimento avançar.
+
+## 8. Project Status | Status
+
+**Current status:** Planning
+
+Hardware acquired. Physical implementation and validation pending.
+
+---
+
+**Author:** VicenziOps
+
+Part of the Home Lab IoT & Network Monitoring project.
